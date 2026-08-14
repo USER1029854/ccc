@@ -51,6 +51,27 @@ into a `revm` EVM and runs two scenarios:
 
 Cost to the attacker: ~60k gas (cents on BSC) and **zero capital**.
 
+## Live on-chain status (read 2026-08-14, BSC mainnet)
+
+Verified against the deployed contract (`live.py`, keyless public RPC):
+
+- **MMToken** `0xd9D3dAd2EfeD7eE99F1363FAC549f5E476F19A5a` (喵喵币), pair
+  `0x6f6A6eAbBf07af11EA58Ba523cF74618F45FD190` (MM/USDT), `isPair(pair) == true`.
+- `launchTime() == 1785329248` — **already launched** on 2026-07-29 12:47:28 UTC
+  (~16 days ago). `launched() == true`, `buyRestrictionActive() == false`.
+- Because `launchTime` is write-once, **F-1 is no longer exploitable on this
+  deployment** — the `AlreadyLaunched()` guard holds. Today's residual F-1 risk here
+  is **zero**.
+- **Severity re-frame for this deployment:** `restrictionPeriod() == 60` seconds with
+  `tierCount() == 1`. The anti-snipe window this token actually shipped was only 60
+  seconds, so the real-world value F-1 could ever have removed here was marginal — a
+  ~60-second head start, not a long protected window. (The generic High rating above
+  still stands for the *code pattern* / any future redeploy with a meaningful window.)
+- **No griefing at launch:** the two BSC blocks whose timestamp equals `launchTime`
+  contain no direct `transfer` call to MMToken, so a zero-value seizure did **not**
+  stamp the launch. The launch was honest (owner pre-schedule via `setLaunchTime`, or an
+  LP-add routed through the DEX). F-1 was not exercised.
+
 ## Fix
 
 Move the launch stamp behind the same trust boundary as the rest of the hook — require
